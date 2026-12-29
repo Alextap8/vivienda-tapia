@@ -27,7 +27,7 @@ for v in list(D["viviendas"]):
         otras=[f for f in v["fuentes"].split(", ") if f!="Fotocasa"]
         if otras: v["fuentes"]=", ".join(otras); print("YA NO EN FOTOCASA, sigue por",v["fuentes"],":",v["nombre"])
         else:
-            D["viviendas"].remove(v); D["cambios"].append(dict(fecha=hoy,tipo="Retirada",nombre=v["nombre"],antes=v["precio"],ahora=None)); print("RETIRADA",v["nombre"])
+            D["viviendas"].remove(v); D.setdefault("retiradas",[]).append({**{k:v.get(k) for k in ("id","tipo","nombre","precio","precio_inicial","m2","dormitorios","anunciante","publicado")},"retirada":hoy}); D["cambios"].append(dict(fecha=hoy,tipo="Retirada",nombre=v["nombre"],antes=v["precio"],ahora=None)); print("RETIRADA",v["nombre"])
 for k,r in L.items():
     if k not in vistos: print("POSIBLE ALTA",k,r["rawPrice"],feat(r),r["clientAlias"],"https://www.fotocasa.es"+str((r.get("detail") or {}).get("es-ES") or (r.get("detail") or {}).get("es") or ""),r["description"][:500])
 for p in D["portales"]:

@@ -6,6 +6,8 @@ Informe de la oferta de pisos y casas anunciada en el concejo de Tapia de Casari
 - `data.enc`: los datos, cifrados con contraseña (AES-256-GCM, clave derivada con PBKDF2). Es el único archivo que cambia en la actualización diaria. La página pide la contraseña y los descifra en el navegador.
 - `cifrar.py`: genera `data.enc` a partir de `data.json`, que no se sube al repositorio.
 - `actualizar.py`: lectura diaria de Fotocasa (precios, retiradas y posibles altas).
+- `maisons.py`: contraste diario con la web de la agencia Maisons de Rêve.
+- `historial.py`: guarda cada día la foto del mercado (número de viviendas y medianas) para la sección de evolución del precio.
 - `sadei.py`: consulta de las tablas de SADEI para Tapia y Asturias.
 
 ## Publicación
