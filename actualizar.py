@@ -13,6 +13,15 @@ tot=int(re.search(r'"counters":\{"realEstates":(\d+)',s)[1]); completo=len(L)>=t
 L={str(r["id"]):r for r in L if str(r["id"]) not in IGNORAR}
 D=json.load(open(P)); vistos=set()
 def feat(r): return {f["key"]:(f["value"][0] if isinstance(f["value"],list) and f["value"] else f["value"]) for f in r["features"]}
+# una vivienda retirada que vuelve a anunciarse sale de "retiradas" y se registra como Alta
+for v in list(D.get("retiradas",[])):
+    k=v.get("fotocasa_id")
+    if k in L and L[k]["rawPrice"]:
+        D["retiradas"].remove(v); v.pop("retirada",None); p=L[k]["rawPrice"]; a=v["precio"]
+        if p!=a: v["precio_inicial"]=v.get("precio_inicial") or a
+        v["precio"]=p; v["enlace"]="https://www.fotocasa.es"+str((L[k].get("detail") or {}).get("es-ES") or (L[k].get("detail") or {}).get("es") or "") if not v.get("enlace") else v["enlace"]
+        if "Fotocasa" not in v["fuentes"]: v["fuentes"]="Fotocasa, "+v["fuentes"]
+        D["viviendas"].append(v); D["cambios"].append(dict(fecha=hoy,tipo="Alta",nombre=v["nombre"],antes=None,ahora=p)); print("VUELVE A ANUNCIARSE (Alta)",v["nombre"],a,"->",p)
 for v in list(D["viviendas"]):
     k=v.get("fotocasa_id")
     if not k:
@@ -27,7 +36,7 @@ for v in list(D["viviendas"]):
         otras=[f for f in v["fuentes"].split(", ") if f!="Fotocasa"]
         if otras: v["fuentes"]=", ".join(otras); print("YA NO EN FOTOCASA, sigue por",v["fuentes"],":",v["nombre"])
         else:
-            D["viviendas"].remove(v); D.setdefault("retiradas",[]).append({**{k:v.get(k) for k in ("id","tipo","nombre","precio","precio_inicial","m2","dormitorios","anunciante","publicado")},"retirada":hoy}); D["cambios"].append(dict(fecha=hoy,tipo="Retirada",nombre=v["nombre"],antes=v["precio"],ahora=None)); print("RETIRADA",v["nombre"])
+            D["viviendas"].remove(v); D.setdefault("retiradas",[]).append({**v,"retirada":hoy}); D["cambios"].append(dict(fecha=hoy,tipo="Retirada",nombre=v["nombre"],antes=v["precio"],ahora=None)); print("RETIRADA",v["nombre"])
 for k,r in L.items():
     if k not in vistos: print("POSIBLE ALTA",k,r["rawPrice"],feat(r),r["clientAlias"],"https://www.fotocasa.es"+str((r.get("detail") or {}).get("es-ES") or (r.get("detail") or {}).get("es") or ""),r["description"][:500])
 for p in D["portales"]:
